@@ -124,7 +124,7 @@ class A1AMPCfg( LeggedRobotCfg ):
             dof_vel = 0.0
             dof_acc = 0.0
             base_height = 0.0 
-            feet_air_time =  0.0
+            feet_air_time =  1.0
             collision = 0.0
             feet_stumble = 0.0 
             action_rate = 0.0
@@ -138,8 +138,8 @@ class A1AMPCfg( LeggedRobotCfg ):
         resampling_time = 10. # time before command are changed[s]
         heading_command = False # if true: compute ang vel command from heading error
         class ranges:
-            lin_vel_x = [-1.0, 2.0] # min max [m/s]
-            lin_vel_y = [-0.3, 0.3]   # min max [m/s]
+            lin_vel_x = [-2.0, 2.0] # min max [m/s]
+            lin_vel_y = [-1, 1]   # min max [m/s]
             ang_vel_yaw = [-1.57, 1.57]    # min max [rad/s]
             heading = [-3.14, 3.14]
 
