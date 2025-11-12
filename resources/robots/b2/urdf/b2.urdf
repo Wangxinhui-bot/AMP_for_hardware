@@ -19,6 +19,20 @@
         </geometry>
     </collision>
   </link>
+  <!-- Buoyancy helper link: overlaps base, fixed joint; used to receive buoyancy forces -->
+  <link name="buoyancy_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="buoyancy_fixed_joint" type="fixed">
+    <origin xyz="0.0 0 0" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="buoyancy_link" />
+    <axis xyz="0 0 0" />
+  </joint>
   <link name="lidar_link">
     <inertial>
       <origin xyz="0.34218 0 0.17851" rpy="0 0 0" />

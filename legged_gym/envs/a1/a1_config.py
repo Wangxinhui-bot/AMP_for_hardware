@@ -39,7 +39,6 @@ class A1RoughCfg( LeggedRobotCfg ):
         num_privileged_obs = 235
         reference_state_initialization = False
         # reference_state_initialization_prob = 0.85
-        # amp_motion_files = MOTION_FILES
 
     class init_state( LeggedRobotCfg.init_state ):
         pos = [0.0, 0.0, 0.42] # x,y,z [m]

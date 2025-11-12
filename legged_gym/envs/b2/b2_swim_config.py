@@ -1,10 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2021 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: BSD-3-Clause
 
-import glob
 from legged_gym.envs.base.swim_legged_robot_config import SwimLeggedRobotCfg, SwimLeggedRobotCfgPPO
-
-MOTION_FILES = glob.glob('datasets/mocap_motions/*')
 
 
 class B2SwimCfg(SwimLeggedRobotCfg):
@@ -15,12 +12,11 @@ class B2SwimCfg(SwimLeggedRobotCfg):
         include_history_steps = None
         num_observations = 42
         num_privileged_obs = 48
-        reference_state_initialization = True
+        reference_state_initialization = False
         reference_state_initialization_prob = 0.85
-        amp_motion_files = MOTION_FILES
 
     class init_state(SwimLeggedRobotCfg.init_state):
-        pos = [0.0, 0.0, 0.42]  # 初始位置
+        pos = [0.0, 0.0, 1.0]  # 初始位置：与 water_level 保持一致，贴近水面
         default_joint_angles = {
             'FL_hip_joint': 0.0,
             'RL_hip_joint': 0.0,
@@ -59,20 +55,50 @@ class B2SwimCfg(SwimLeggedRobotCfg):
     class domain_rand(SwimLeggedRobotCfg.domain_rand):
         # 继承浮力参数
         enable_buoyancy = True
-        buoyancy_force = 6000.0  # B2机器人的浮力
-        buoyancy_center_height = 0.25  # 浮力中心高度
+        buoyancy_force = 500.0  # B2机器人的浮力
+        buoyancy_pos_offset = [0.0, 0.0, 0.2]  # 将浮力施力点置于质心上方/前方（m）
+        
+
+        # 新增：水面与基座几何近似参数
+        water_level = 2.0  # 水面z高度 (m)
+        base_half_height = 0.22  # B2基座近似半高 (m)
+        visualize_water = True
+        visualize_water_size = 1.5
+        
+        # 阻力相关参数（覆盖基础配置）
+        enable_drag = False
+        drag_quadratic = [10.0, 10.0, 10.0]
+
+        
+
+        # 调试输出
+        buoyancy_debug_interval = 50
+        # buoyancy_debug_path = '/home/lkn/paddle_rl/1-opensource/AMP_for_hardware/logs/b2_swim_debug.txt'
+
+        # 可视化
+        visualize_forces = True
+        visualize_force_scale = 1e-3
+        # visualize_force_scale = 1
+        visualize_buoyancy = True
+        visualize_buoyancy_size = 1
+        visualize_force_thickness = 0.02
+        buoyancy_body_name = 'buoyancy_link'  # 将浮力施加到该刚体上
         
         # 其他域随机化参数
-        randomize_friction = True
+        randomize_friction = False
         friction_range = [0.25, 1.75]
-        randomize_base_mass = True
+        randomize_base_mass = False
         added_mass_range = [-1., 1.]
-        push_robots = True
+        push_robots = False
         push_interval_s = 15
         max_push_vel_xy = 1.0
-        randomize_gains = True
+        randomize_gains = False
         stiffness_multiplier_range = [0.9, 1.1]
         damping_multiplier_range = [0.9, 1.1]
+
+        # 调试：关闭动作输出
+        hold_initial_pose = True
+        disable_actions = False #直接关掉力矩
 
     class rewards(SwimLeggedRobotCfg.rewards):
         soft_dof_pos_limit = 0.9
@@ -111,25 +137,18 @@ class B2SwimCfg(SwimLeggedRobotCfg):
 
 class B2SwimCfgPPO(SwimLeggedRobotCfgPPO):
     """PPO configuration for B2 swimming robot"""
-    runner_class_name = 'AMPOnPolicyRunner'
+    runner_class_name = 'OnPolicyRunner'
     
     class algorithm(SwimLeggedRobotCfgPPO.algorithm):
         entropy_coef = 0.01
-        amp_replay_buffer_size = 1000000
         num_learning_epochs = 5
         num_mini_batches = 4
 
     class runner(SwimLeggedRobotCfgPPO.runner):
         run_name = ''
         experiment_name = 'b2_swim_example'
-        algorithm_class_name = 'AMPPPO'
+        algorithm_class_name = 'PPO'
         policy_class_name = 'ActorCritic'
         max_iterations = 500000
-
-        amp_reward_coef = 2.0
-        amp_motion_files = MOTION_FILES
-        amp_num_preload_transitions = 2000000
-        amp_task_reward_lerp = 0.3
-        amp_discr_hidden_dims = [1024, 512]
 
         min_normalized_std = [0.05, 0.02, 0.05] * 4
